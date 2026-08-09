@@ -138,31 +138,36 @@ int main(void)
 
 	Motor_EnableDriver(GPIOB, GPIO_PIN_NO_4);
 
-	Motor_SetSpeed(&PWMA, 30);
-	Motor_SetSpeed(&PWMB, 30);
+	uint8_t duty_steps[] = {10, 35, 50, 70, 100};
 
 
 	while(1)
 	{
-		Motor_SetDirection(&PWMA, MOTOR_DIR_FORWARD);
-		Motor_SetDirection(&PWMB, MOTOR_DIR_REVERSE);
-		printf("MODE: FORWARD\r\n");
-		Delay_ms(5000);
+		for(int i = 0; i < 5; i++)
+		{
+			Motor_SetSpeed(&PWMA, duty_steps[i]);
+			Motor_SetSpeed(&PWMB, duty_steps[i]);
 
-		Motor_SetDirection(&PWMA, MOTOR_DIR_COAST);
-		Motor_SetDirection(&PWMB, MOTOR_DIR_COAST);
-		printf("MODE: COAST\r\n");
-		Delay_ms(5000);
+			Motor_SetDirection(&PWMA, MOTOR_DIR_FORWARD);
+			Motor_SetDirection(&PWMB, MOTOR_DIR_REVERSE);
+			printf("DUTY: %d%% MODE: FORWARD\r\n", duty_steps[i]);
+			Delay_ms(3000);
 
-		Motor_SetDirection(&PWMA, MOTOR_DIR_REVERSE);
-		Motor_SetDirection(&PWMB, MOTOR_DIR_FORWARD);
-		printf("MODE: REVERSE\r\n");
-		Delay_ms(5000);
+			Motor_SetDirection(&PWMA, MOTOR_DIR_BRAKE);
+			Motor_SetDirection(&PWMB, MOTOR_DIR_BRAKE);
+			printf("DUTY: %d%% MODE: BRAKE\r\n", duty_steps[i]);
+			Delay_ms(1500);
 
-		Motor_SetDirection(&PWMA, MOTOR_DIR_COAST);
-		Motor_SetDirection(&PWMB, MOTOR_DIR_COAST);
-		printf("MODE: COAST\r\n");
-		Delay_ms(5000);
+			Motor_SetDirection(&PWMA, MOTOR_DIR_REVERSE);
+			Motor_SetDirection(&PWMB, MOTOR_DIR_FORWARD);
+			printf("DUTY: %d%% MODE: REVERSE\r\n", duty_steps[i]);
+			Delay_ms(3000);
+
+			Motor_SetDirection(&PWMA, MOTOR_DIR_COAST);
+			Motor_SetDirection(&PWMB, MOTOR_DIR_COAST);
+			printf("DUTY: %d%% MODE: COAST\r\n", duty_steps[i]);
+			Delay_ms(1500);
+		}
 	}
 
 
