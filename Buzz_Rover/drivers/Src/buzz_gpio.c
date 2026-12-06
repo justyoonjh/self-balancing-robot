@@ -166,11 +166,11 @@ void GPIO_IRQConfig(uint8_t IRQNumber, uint8_t Priority, uint8_t EnorDi)
 
 	if (EnorDi == 1)
 	{
-		NVIC_ISER(iser_idx) |= (1U << iser_bit);
+		NVIC_ISER(iser_idx) = (1U << iser_bit);
 	}
 	else
 	{
-		NVIC_ICER(iser_idx) |= (1U << iser_bit);
+		NVIC_ICER(iser_idx) = (1U << iser_bit);
 	}
 }
 
@@ -180,6 +180,7 @@ void GPIO_IRQPriorityConfig(uint8_t IRQNumber, uint8_t IRQPriority)
 	uint8_t iprx_section = IRQNumber % 4;
 
 	uint8_t shift_amount = (8 * iprx_section) + (8 - NO_PR_BITS_IMPLEMENTED);
+	*((volatile uint32_t*)(NVIC_IPR_BASE + iprx * 4)) &= ~(0xFU << shift_amount);
 	*((volatile uint32_t*)(NVIC_IPR_BASE + iprx * 4)) |= (IRQPriority << shift_amount);
 }
 
