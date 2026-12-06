@@ -176,12 +176,7 @@ void GPIO_IRQConfig(uint8_t IRQNumber, uint8_t Priority, uint8_t EnorDi)
 
 void GPIO_IRQPriorityConfig(uint8_t IRQNumber, uint8_t IRQPriority)
 {
-	uint8_t iprx = IRQNumber / 4;
-	uint8_t iprx_section = IRQNumber % 4;
-
-	uint8_t shift_amount = (8 * iprx_section) + (8 - NO_PR_BITS_IMPLEMENTED);
-	*((volatile uint32_t*)(NVIC_IPR_BASE + iprx * 4)) &= ~(0xFU << shift_amount);
-	*((volatile uint32_t*)(NVIC_IPR_BASE + iprx * 4)) |= (IRQPriority << shift_amount);
+	NVIC_IPR(IRQNumber) = (uint8_t)(IRQPriority & 0xFU) << (8 - NO_PR_BITS_IMPLEMENTED);
 }
 
 void GPIO_IRQHandling(uint8_t PinNumber)
