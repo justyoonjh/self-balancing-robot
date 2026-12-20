@@ -44,5 +44,12 @@ typedef struct
 }RCC_RegMap_t;
 
 #define RCC						((RCC_RegMap_t*) RCC_BASEADDR)
+/* RCC_CR - RM0390 6.3.1 */
+#define RCC_CR_HSEON			16
+#define RCC_CR_HSERDY		17
+#define RCC_CR_HSEBYP		18
+/* RCC_CFGR - RM0390 6.3.3  */
+#define RCC_CFGR_MCO1		21
+#define RCC_CFGR_MCO1PRE		24
 
 #endif
