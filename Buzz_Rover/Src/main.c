@@ -25,11 +25,37 @@
 #include "tim_profiling.h"
 #include "motor_ctrl.h"
 #include "uart_printf.h"
+#include "mpu6050.h"
+
+static void Smoke5_I2C1_Setup(I2C_Handle_t *pI2C)
+{
+	GPIO_PeriClockControl(GPIOB, ENABLE);
+
+	GPIO_Handle_t I2CPins;
+	I2CPins.pGPIOx = GPIOB;
+	I2CPins.GPIO_PinConfig.GPIO_PinNumber = GPIO_PIN_NO_8;
+	I2CPins.GPIO_PinConfig.GPIO_PinMode = GPIO_MODE_ALT;
+	I2CPins.GPIO_PinConfig.GPIO_PinOPType = GPIO_OPTYPE_OD;
+	I2CPins.GPIO_PinConfig.GPIO_PinSpeed = GPIO_SPEED_FAST;
+	I2CPins.GPIO_PinConfig.GPIO_PinPuPdControl = GPIO_PU;
+	I2CPins.GPIO_PinConfig.GPIO_PinAltFunMode = 4;
+	GPIO_Init(&I2CPins);
+	I2CPins.GPIO_PinConfig.GPIO_PinNumber = GPIO_PIN_NO_9;
+	GPIO_Init(&I2CPins);
+
+	pI2C->pI2Cx = I2C1;
+	pI2C->I2C_Config.I2C_SCLspeed = I2C_SCL_SPEED_SM;
+	pI2C->I2C_Config.I2C_AckControl = I2C_ACK_ENABLE;
+	pI2C->I2C_Config.FMDutyCycle = I2C_FM_DUTY_2;
+	pI2C->I2C_Config.I2C_DeviceAddress = 0x30;
+	I2C_Init(pI2C);
+	I2C_PeripheralControl(I2C1, ENABLE);
+}
 
 
 int main(void)
 {
-	uint32_t n = 0;
+	I2C_Handle_t I2C1Handle;
 
 	SysTick_Init();
 	UART_Printf_Init();
@@ -38,17 +64,24 @@ int main(void)
 	Led.pGPIOx = GPIOA;
 	Led.GPIO_PinConfig.GPIO_PinNumber = GPIO_PIN_NO_5;
 	Led.GPIO_PinConfig.GPIO_PinMode = GPIO_MODE_OUTPUT;
-	Led.GPIO_PinConfig.GPIO_PinSpeed = GPIO_SPEED_FAST;
 	Led.GPIO_PinConfig.GPIO_PinOPType = GPIO_OPTYPE_PP;
+	Led.GPIO_PinConfig.GPIO_PinSpeed = GPIO_SPEED_FAST;
 	Led.GPIO_PinConfig.GPIO_PinPuPdControl = GPIO_NO_PUPD;
 	Led.GPIO_PinConfig.GPIO_PinAltFunMode = 0;
 	GPIO_Init(&Led);
 
-	printf("\r\n buzz SMOKE4 UART printf (HSI 16MHz, 115200 8N1)\r\n");
+	printf("\r\n buzz SMOKE5 I2C1 WHO_AM_I (HSI 16MHz, Sm 100kHz)\r\n");
 
+	Smoke5_I2C1_Setup(&I2C1Handle);
+
+	uint8_t who = MPU6050_ReadWhoAmI(&I2C1Handle);
+	printf("SMOKES WHO_AM_I  = 0x%02X (expect 0x68)\r\n", who);
+	printf("GPIOB MODER=%08lX IDR=%08lX\r\n", GPIOB->MODER, GPIOB->IDR);
+	printf("I2C1 CR1=%08lX CR2=%08lX OAR1=%08lX \r\n", I2C1->CR1, I2C1->CR2, I2C1->OAR1);
+	printf("I2C1 CCR=%08lX TRISE=%08lX FLTR=%08lX SR2=%08lX\r\n", I2C1->CCR, I2C1->TRISE, I2C1->FLTR, I2C1->SR2);
+	printf("USART2 BRR=%08lX\r\n", USART2->BRR);
 	while(1)
 	{
-		printf("SMOKE4 #%04lu\r\n", n++);
 		GPIO_ToggleOutputPin(GPIOA, GPIO_PIN_NO_5);
 		Delay_ms(1000);
 	}
