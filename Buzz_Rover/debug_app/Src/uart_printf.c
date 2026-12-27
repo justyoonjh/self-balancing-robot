@@ -11,10 +11,7 @@
 
 static USART_Handle_t s_usart2;
 
-
 static uint8_t s_ready = 0;
-
-
 
 extern void ITM_SendChar(uint8_t ch);
 void UART_Printf_Init(void)
@@ -30,8 +27,6 @@ void UART_Printf_Init(void)
 	tx.GPIO_PinConfig.GPIO_PinPuPdControl = GPIO_NO_PUPD;
 	tx.GPIO_PinConfig.GPIO_PinAltFunMode = 7;
 	GPIO_Init(&tx);
-	
-	s_ready = 1;
 
 	s_usart2.pUSARTx = USART2;
 	s_usart2.USART_Config.USART_Mode = USART_MODE_ONLY_TX;
@@ -41,6 +36,8 @@ void UART_Printf_Init(void)
 	s_usart2.USART_Config.USART_ParityControl = USART_PARITY_DISABLE;
 	s_usart2.USART_Config.USART_HWFlowControl = USART_HW_FLOW_CTRL_NONE;
 	USART_Init(&s_usart2);
+
+	s_ready = 1;
 }
 
 int _write(int file, char *ptr, int len)
@@ -51,7 +48,7 @@ int _write(int file, char *ptr, int len)
 	if(!s_ready) {
 
 
-	for (int 1 = 0; i < len; i++) ITM_SendChar((uint8_t)ptr[i]);
+	for (int i = 0; i < len; i++) ITM_SendChar((uint8_t)ptr[i]);
 	return len; 
 
 	}
